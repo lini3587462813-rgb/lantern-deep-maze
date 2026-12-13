@@ -299,13 +299,16 @@ function draw(now){
     if(x===W-1&&w[1])seg(x0+s,y0,x0+s,y0+s);
     if(y===H-1&&w[2])seg(x0,y0+s,x0+s,y0+s);
   }
+  // charted cells stay faintly visible
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(explored[y][x]){
+    ctx.fillStyle='rgba(255,214,140,0.07)';ctx.fillRect(x*s,y*s,s,s);}
   // darkness + lantern light
   px+=(player.x-px)*0.22; py+=(player.y-py)*0.22;
   const cx=(px+0.5)*s, cy=(py+0.5)*s;
   const flick=1+Math.sin(now/90)*0.02+Math.sin(now/37)*0.015;
-  const R=s*4.6*flick;
+  const R=s*5.4*flick;
   const dark=ctx.createRadialGradient(cx,cy,R*0.25,cx,cy,R);
-  dark.addColorStop(0,'rgba(2,5,9,0)');dark.addColorStop(0.55,'rgba(2,5,9,0.45)');dark.addColorStop(1,'rgba(2,5,9,0.93)');
+  dark.addColorStop(0,'rgba(2,5,9,0)');dark.addColorStop(0.55,'rgba(2,5,9,0.28)');dark.addColorStop(1,'rgba(2,5,9,0.80)');
   ctx.fillStyle=dark;ctx.fillRect(0,0,cv.width,cv.height);
   const glow=ctx.createRadialGradient(cx,cy,1,cx,cy,s*1.5);
   glow.addColorStop(0,th.glow+'0.5)');glow.addColorStop(1,th.glow+'0)');
@@ -387,9 +390,11 @@ const qs=new URLSearchParams(location.search);
 if(qs.get('seed'))seed=parseInt(qs.get('seed'),10)||seed;
 if(qs.get('level'))level=Math.max(1,parseInt(qs.get('level'),10)||1);
 genMaze();
-if(qs.get('demo')){ // pre-explore a path for screenshots
-  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Math.abs(x-player.x)+Math.abs(y-player.y)<9)explored[y][x]=true;
-  hasKey=true;moves=42;elapsed=37.4;updateHud();
+if(qs.get('demo')){ // mid-run state for screenshots
+  player.x=(W/2)|0;player.y=(H/2)|0;px=tx=player.x;py=ty=player.y;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(Math.abs(x-player.x)+Math.abs(y-player.y)<11)explored[y][x]=true;
+  explored[exit.y][exit.x]=true;explored[keyPos.y][keyPos.x]=true;
+  moves=42;elapsed=37.4;updateHud();
 }
 requestAnimationFrame(loop);
 </script>
